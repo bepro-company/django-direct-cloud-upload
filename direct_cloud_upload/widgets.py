@@ -2,8 +2,8 @@ import time
 
 from django.forms import Widget
 from django.urls import reverse
-from django.utils import baseconv
 from django.core.signing import Signer
+from django.core.signing import b62_encode
 
 signer = Signer()
 
@@ -30,7 +30,7 @@ class CloudFileWidget(Widget):
     def get_context(self, name, value, attrs):
         context = super(CloudFileWidget, self).get_context(name, value, attrs)
         include_timestamp_indicator = '1' if self.include_timestamp else '0'
-        valid_until = baseconv.base62.encode(int(time.time()) + self.submit_timeout)
+        valid_until = b62_encode(int(time.time()) + self.submit_timeout)
         to_sign = f"{self.bucket_identifier}/{self.path_prefix}:{include_timestamp_indicator}:{valid_until}"
         context['ddcu_token'] = signer.sign(to_sign)
         context['guu_path'] = reverse('ddcu-get-upload-url')
