@@ -1,8 +1,9 @@
 import random, string, json, datetime, time
 
+from django.core.signing import b62_decode
 from django.http import HttpResponseBadRequest, HttpResponse
 from django.views.decorators.http import require_POST
-from django.utils import timezone, baseconv
+from django.utils import timezone
 import django.core.signing
 from google.cloud.storage import Blob, Bucket
 
@@ -24,7 +25,7 @@ def get_upload_url(request):
         return HttpResponseBadRequest("Invalid token.")
 
     bucket_and_path, include_timestamp_indicator, exptime = token.rsplit(':', 2)
-    if time.time() > baseconv.base62.decode(exptime):
+    if time.time() > b62_decode(exptime):
         return HttpResponseBadRequest("Timeout expired.")
 
     bucketname, path_prefix = bucket_and_path[5:].split('/', 1)
